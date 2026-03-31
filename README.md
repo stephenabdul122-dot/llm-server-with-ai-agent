@@ -1,250 +1,166 @@
-# 🚨 DEPRECATION NOTICE
+# llm-server
 
-**⚠️ This repository is no longer maintained.**  
-As of **June 10, 2025**, this project has been officially deprecated and archived. It will no longer receive updates, security patches, or support from the maintainers.
+A monorepo for a full-stack LLM application with a FastAPI backend and a Next.js frontend.
 
-### 👉 Recommended Action:
-We recommend transitioning to [Ensō Orchestra](https://github.com/enso-labs/orchestra), which serves as the actively maintained and improved successor to this project.
+This repository includes:
+- `backend/` — FastAPI service with chat, retrieval, storage, and tool integration.
+- `frontend/` — Next.js 14 UI using React, Tailwind, PWA support, and SSE chat streaming.
+- `docker-compose.yml` — local development stack with PostgreSQL, Redis, API, optional interpreter, and pgAdmin.
+- `docs/` — project documentation and tool references.
 
 ---
 
-<h1 align="center">
-  🤖 Prompt Engineers AI - LLM Server 
-</h1>
+## Features
 
-<p align="center">
-Full LLM REST API with prompts, LLMs, Vector Databases, and Agents
-</p>
+- FastAPI backend serving REST APIs and static portal content
+- Authentication middleware with protected API routes
+- Chat, agent, retrieval, and storage routers
+- CSV-powered chat endpoints and document retrieval support
+- Multi-provider LLM support via environment configuration:
+  - OpenAI
+  - Azure OpenAI
+  - Anthropic
+  - Groq
+  - Ollama
+- Vector and database integrations via Postgres, Redis, Pinecone and SQLAlchemy
+- Built-in support for MinIO / S3-style storage
+- Frontend dashboard powered by Next.js, React, and modern web tooling
 
-<p align="center">
-  <a href="https://promptengineers-ai.gitbook.io/documentation/open-source"><img src="https://img.shields.io/badge/View%20Documentation-Docs-yellow"></a>
-  <a href="https://join.slack.com/t/promptengineersai/shared_invite/zt-21upjsftv-gX~gNjTCU~2HfbeM_ZwTEQ"><img src="https://img.shields.io/badge/Join%20our%20community-Slack-blue"></a>
-</p>
+---
 
-<p align="center">
-  <img src="https://github.com/promptengineers-ai/llm-server/blob/master/docs/assets/llm-server.gif?raw=true" width="600px" />
-</p>
+## Architecture
 
-## 📖 Table of Contents
+### Backend
 
-- [Deploy](https://github.com/promptengineers-ai/llm-server/blob/development/docs/deploy)
-- [Tools](https://github.com/promptengineers-ai/llm-server/blob/development/docs/tools)
+The backend lives in `backend/` and is started by `backend/main.py`.
+- Entry point: `backend/src/api.py`
+- Routers: `user`, `tool`, `chat`, `retrieval`, `index`, `storage`, `status`
+- Auth middleware applied to `/api/v1` routes
+- Static portal served from backend if `APP_PORTAL_ENABLED=true`
 
-## 🛠️ Setup Services
+### Frontend
+
+The frontend lives in `frontend/`.
+- Next.js 14 application
+- Uses Tailwind CSS, React Markdown, and SSE streaming support
+- Local dev command: `npm run dev`
+
+### Services
+
+`docker-compose.yml` defines:
+- `postgres` — PostgreSQL + pgvector
+- `redis` — Redis Stack
+- `api` — backend service
+- `interpreter` — optional code interpreter / Jupyter + uvicorn service
+- `pgadmin` — optional database administration UI
+
+---
+
+## Quick Start
+
+### 1. Docker Compose (recommended)
+
+From the repository root:
+
 ```bash
-### Setup Docker Services
-docker-compose up --build
+cd d:/Repository/llm-server
+docker compose up --build
 ```
 
-## 🛠️ Setup Server
+The API will be available at `http://localhost:8000`.
 
-Before running the server make sure to take a look at `cp .example.env .env` see [Environment Variables](https://github.com/promptengineers-ai/llm-server?tab=readme-ov-file#environment-variables).
+If the frontend is built and served by the backend portal, enable it with `APP_PORTAL_ENABLED=true` in `backend/.env`.
+
+### 2. Backend local development
 
 ```bash
-### Change into Backend directory
-cd backend
-
-### Setup Virtual Env
-python3 -m venv .venv
-
-### Activate Virtual Env
-source .venv/bin/activate
-
-### Install Runtime & Dev Dependencies
-pip install -r requirements.txt -r requirements-dev.txt -c constaints.txt
-
-### Install Runtime Dependencies
-pip install -r requirements.txt -c constaints.txt
-
-### Migrate Database Schema
-alembic upgrade head
-
-### Seed Database Users
-python3 -m src.seeds.users 3
-
-### Run Application on local machine
-bash scripts/dev.sh
+cd d:/Repository/llm-server/backend
+python -m venv .venv
+.\.venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-## 🛠️ Setup Client 
-```bash
-### Change into Backend directory
-cd frontend
+Copy the example env file and configure values:
 
-### Install node_modules
+```bash
+copy .example.env .env
+```
+
+Start the backend:
+
+```bash
+python main.py
+```
+
+The backend listens on `http://0.0.0.0:8000`.
+
+### 3. Frontend local development
+
+```bash
+cd d:/Repository/llm-server/frontend
 npm install
-
-### Start Development Server
 npm run dev
 ```
 
-### Environment Variables
-<table border="1" width="100%">
-  <tr>
-    <th>Variable Name</th>
-    <th>Example</th>
-    <th>Description</th>
-  </tr>
-  <tr>
-    <td>APP_ENV</td>
-    <td>'development'</td>
-    <td>Environment where the application is running</td>
-  </tr>
-  <tr>
-    <td>APP_VERSION</td>
-    <td>0.0.1</td>
-    <td>Version of the application</td>
-  </tr>
-  <tr>
-    <td>APP_SECRET</td>
-    <td>this-is-top-secret</td>
-    <td>Secret key for the application</td>
-  </tr>
-  <tr>
-    <td>APP_WORKERS</td>
-    <td>1</td>
-    <td>Number of application workers</td>
-  </tr>
-  <tr>
-    <td>APP_ADMIN_EMAIL</td>
-    <td>admin@example.com</td>
-    <td>Admin email for the application</td>
-  </tr>
-  <tr>
-    <td>APP_ADMIN_PASS</td>
-    <td>test1234</td>
-    <td>Admin password for the application</td>
-  </tr>
-  <tr>
-    <td>TEST_USER_ID</td>
-    <td>0000000000000000000000000</td>
-    <td>Test user ID</td>
-  </tr>
-  <tr>
-    <td>DATABASE_URL</td>
-    <td>mysql+aiomysql://admin:password@localhost:3306/llm_server</td>
-    <td>URL for the database</td>
-  </tr>
-  <tr>
-    <td>PINECONE_API_KEY</td>
-    <td></td>
-    <td>API key for Pinecone services</td>
-  </tr>
-  <tr>
-    <td>PINECONE_ENV</td>
-    <td>us-east1-gcp</td>
-    <td>Pinecone environment configuration</td>
-  </tr>
-  <tr>
-    <td>PINECONE_INDEX</td>
-    <td>default</td>
-    <td>Default Pinecone index used</td>
-  </tr>
-  <tr>
-    <td>REDIS_URL</td>
-    <td>redis://localhost:6379</td>
-    <td>URL for the Redis service</td>
-  </tr>
-  <tr>
-    <td>OPENAI_API_KEY</td>
-    <td>sk-abc123...</td>
-    <td>Default LLM OpenAI key</td>
-  </tr>
-  <tr>
-    <td>GROQ_API_KEY</td>
-    <td></td>
-    <td>API key for accessing GROQ services</td>
-  </tr>
-  <tr>
-    <td>ANTHROPIC_API_KEY</td>
-    <td></td>
-    <td>API key for accessing Anthropic services</td>
-  </tr>
-  <tr>
-    <td>OLLAMA_BASE_URL</td>
-    <td>http://localhost:11434</td>
-    <td>Base URL for the Ollama service</td>
-  </tr>
-  <tr>
-    <td>SEARX_SEARCH_HOST_URL</td>
-    <td>http://localhost:8080</td>
-    <td>URL for the Searx search service</td>
-  </tr>
-  <tr>
-    <td>MINIO_HOST</td>
-    <td>localhost:9000</td>
-    <td>URL to the Object storage</td>
-  </tr>
-  <tr>
-    <td>BUCKET</td>
-    <td>my-documents</td>
-    <td>Name of Minio or S3 bucket</td>
-  </tr>
-  <tr>
-    <td>S3_REGION</td>
-    <td>us-east-1</td>
-    <td>Region where the S3 bucket exists</td>
-  </tr>
-  <tr>
-    <td>ACCESS_KEY_ID</td>
-    <td>AKIAIOSFODNN7EXAMPLE</td>
-    <td>IAM User Access Key ID &#40;Optional&#41;</td>
-  </tr>
-  <tr>
-    <td>ACCESS_SECRET_KEY</td>
-    <td>wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY</td>
-    <td>Secret IAM Key &#40;Optional&#41;</td>
-  </tr>
-</table>
+Open `http://localhost:3000` in your browser.
 
-## 🚀 Roadmap
+---
 
-Here are the upcoming features I'm (ryaneggleston@promptengineers.ai) is excited to bring to Prompt Engineers AI - LLM Server (More to come):
+## Environment Variables
 
-- [x] 🤖 **Foundation Model Providers Supported (OpenAI, Anthropic, Ollama, Groq, Google... coming soon.)**
-- [x] 📸 **Multi-Modal Models Generation**
-- [x] 📑 **Retrieval Augmented Generation (RAG)**
-- [x] 🛠 **UI-Based Tool Configuration**
-- [x] 🖥 [**Code Interpreter**](https://github.com/promptengineers-ai/llm-server/blob/52b82eee1744d2b9543f788b835082c72fb8869c/backend/src/tools/__init__.py#L89) 
-  - ⚠️ Use with Caution. Recommend [E2B Data Analysis](https://python.langchain.com/v0.2/docs/integrations/tools/e2b_data_analysis/)
-- [ ] 🌑 **Dark Mode**
-- [ ] 🎨 **Configure Custom Theme and Logos**    
-- [ ] 🤖 **Assistant Creation Capability**
+The backend reads configuration from `backend/.env`. Copy the example file and set values for:
 
-Create an issue and lets start a discussion if you'd like to see a feature added to the roadmap.
+- `APP_ENV`, `APP_SECRET`, `APP_WORKERS`
+- `DATABASE_URL`, `POSTGRES_URL`, `REDIS_URL`
+- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AZURE_OPENAI_API_KEY`, `GROQ_API_KEY`, `OLLAMA_BASE_URL`
+- `PINECONE_API_KEY`, `PINECONE_ENV`, `PINECONE_INDEX`
+- `MINIO_HOST`, `BUCKET`, `S3_REGION`, `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY`
 
-## 🤝 How to Contribute
+The example environment template is at `backend/.example.env`.
 
-We welcome contributions from the community, from beginners to seasoned developers. Here's how you can contribute:
+---
 
-1. **Fork the repository**: Click on the 'Fork' button at the top right corner of the repository page on GitHub.
+## Local Development Notes
 
-2. **Clone the forked repository** to your local machine: `git clone <forked_repo_link>`.
+- Use `docker compose up --build` to start the development stack quickly.
+- Use `backend/main.py` when running the backend outside Docker.
+- Use `frontend/README.md` for frontend-specific instructions and Next.js details.
+- API docs are available at `http://localhost:8000/docs` when the backend is running.
 
-3. **Navigate to the project folder**: `cd llm-server`.
+---
 
-4. **Create a new branch** for your changes: `git checkout -b <branch_name>`.
+## Project Structure
 
-5. **Make your changes** in the new branch.
+- `backend/` — Python API, models, routes, services, database migrations, tests
+- `frontend/` — Next.js application and UI components
+- `docker-compose.yml` — local service orchestration
+- `docs/` — documentation and tool references
+- `examples/` — example integrations and usage patterns
+- `clients/` — client examples (language/platform-specific)
 
-6. **Commit your changes**: `git commit -am 'Add some feature'`.
+---
 
-7. **Push to the branch**: `git push origin <branch_name>`.
+## Notes
 
-8. **Open a Pull Request**: Go back to your forked repository on GitHub and click on 'Compare & pull request' to create a new pull request.
+- The current repository includes an empty root README; this file has been generated to document the monorepo.
+- If you need to customize Docker behavior, inspect `docker-compose.yml` and `backend/.example.env`.
 
-Please ensure that your code passes all the tests and if possible, add tests for new features. Always write a clear and concise commit message and pull request description.
+---
 
-## 💡 Issues
+## Helpful Commands
 
-Feel free to submit issues and enhancement requests. We're always looking for feedback and suggestions.
+```bash
+# Start stack
+docker compose up --build
 
-## 🤓 Maintainers
+# Backend install & run
+cd backend
+python -m pip install -r requirements.txt
+python main.py
 
-- `Ryan Eggleston` - `ryaneggleston@promptengineers.ai`
-
-## 📜 License
-
-This project is open-source, under the [MIT License](LICENSE). Feel free to use, modify, and distribute the code as you please.
-
-Happy Prompting! 🎉🎉
+# Frontend install & run
+cd frontend
+npm install
+npm run dev
+```
